@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/Z1srPv7lOy9C27hHQ+Xp8a4MxAQ5a+W5U8lXKfekQmT+Hl5U3oVDwE1v6LZ8+YJbkg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+</head>
+<body class="bg-white text-gray-700">
+
+    <div class="min-h-screen flex flex-col items-center px-4">
+
+        <header class="my-6 w-full items-center">
+            <h3 class="text-xl font-semibold text-center ">Product Stock</h3>
+        </header>
+        <!-- main -->
+        <main class="w-full flex flex-col items-center">
+
+            <form action="" class="w-full max-w-lg flex flex-col items-center border border-gray-300 rounded-lg p-6 shadow-lg">
+            <!-- Product ID input -->
+            <input type="text"  id="pro_id" 
+            class="border border-gray-300 rounded px-3 py-2 mb-4 w-full max-w-md hidden"
+            placeholder="Product ID">
+
+            <!-- Product Item input -->
+            <input type="text"  id="pro_item" 
+            class="border border-gray-300 rounded px-3 py-2 mb-4 w-full max-w-md"
+            placeholder="Product Item">
+
+            <!-- Product qty input -->
+            <input type="text"  id="pro_qty" 
+            class="border border-gray-300 rounded px-3 py-2 mb-4 w-full max-w-md"
+            placeholder="Product Qty">
+
+            <!-- Product price input -->
+            <input type="text"  id="pro_price"
+            class="border border-gray-300 rounded px-3 py-2 mb-4 w-full max-w-md"
+            placeholder="Product Price">
+
+            <!-- Buttons -->
+            <div class="flex gap-4 mb-6">
+                <button id="addBtn" 
+                class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition ">
+                    Add Product
+                </button>
+                <button id="updateBtn" 
+                class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600 transition hidden">
+                    Update Product
+                </button>
+                <button id="cancelBtn" 
+                class="bg-gray-300 text-gray-700 px-4 py-2 rounded hover:bg-gray-400 transition hidden">
+                    Cancel
+                </button>
+            </div>
+
+            </form>
+
+
+            <!-- Product List header -->
+            <div class="w-full max-w-4xl mt-6">
+                <div class="flex bg-gray-200 text-gray-700 font-semibold py-2 rounded-t">
+                    <div class="w-1/6 text-center">ID</div>
+                    <div class="w-2/6 text-center">Item</div>
+                    <div class="w-1/6 text-center">Qty</div>
+                    <div class="w-1/6 text-center">Price</div>
+                    <div class="w-2/6 text-center">Action</div>
+                </div>
+                <!-- Product List container -->
+              
+                  
+        </main>
+
+    </div>
+      <script>
+    let products = [
+        { id: 1, item: 'Laptop', qty: 10, price: 999.99 },
+        { id: 2, item: 'Smartphone', qty: 25, price: 499.99 },
+        { id: 3, item: 'Tablet', qty: 15, price: 299.99 },  
+    ];
+    let currentEditId = null;
+    const proIdInput = document.querySelector('#pro_id');
+    const proItemInput = document.querySelector('#pro_item');
+    const proQtyInput = document.querySelector('#pro_qty');
+    const proPriceInput = document.querySelector('#pro_price');
+    const addBtn = document.querySelector('#addBtn');
+    const updateBtn = document.querySelector('#updateBtn');
+    const cancelBtn = document.querySelector('#cancelBtn');
+    const productListContainer = document.createElement('div');
+    productListContainer.id = 'productList';
+    document.querySelector('main > div.w-full.max-w-4xl').appendChild(productListContainer);
+    function renderProductList() {
+        productListContainer.innerHTML = '';
+        products.forEach(product => {
+            const productRow = document.createElement('div');
+            productRow.className = 'flex border-b py-2';
+            productRow.innerHTML = `
+                <div class="w-1/6 text-center">${product.id}</div>
+                <div class="w-2/6 text
+-center">${product.item}</div>
+                <div class="w-1/6 text-center">${product.qty}</div>
+                <div class="w-1/6 text-center">$${product.price.toFixed(2)}</div>
+                <div class="w-2/6 text-center">
+                    <button class="editBtn bg-yellow-500 text-white px-2 py-1 rounded hover:bg-yellow-600 transition" data-id="${product.id}">Edit</button>
+                    <button class="deleteBtn bg-red-500 text-white px-2 py-1 rounded hover:bg-red-600 transition" data-id="${product.id}">Delete</button>   
+                </div>
+            `;  
+            productListContainer.appendChild(productRow);
+        });
+        document.querySelectorAll('.editBtn').forEach(button => {
+            button.addEventListener('click', (e) => {
+                const id = parseInt(e.target.getAttribute('data-id'));
+                startEditProduct(id);
+            });
+        });     
+        document.querySelectorAll('.deleteBtn').forEach(button => {
+            button.addEventListener('click', (e) => {
+                const id = parseInt(e.target.getAttribute('data-id'));
+                deleteProduct(id);
+            });
+        });
+    }
+    function startEditProduct(id) {
+        const product = products.find(p => p.id === id);
+        if (product) {
+            currentEditId = id;
+            proIdInput.value = product.id;
+            proItemInput.value = product.item;
+            proQtyInput.value = product.qty;
+            proPriceInput.value = product.price;
+            addBtn.classList.add('hidden');
+            updateBtn.classList.remove('hidden');
+            cancelBtn.classList.remove('hidden');
+        }
+    }
+    function deleteProduct(id) {
+        products = products.filter(p => p.id !== id);
+        renderProductList();
+    }
+    addBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const newProduct = {
+            id: products.length ? products[products.length - 1].id + 1 : 1,
+            item: proItemInput.value,
+            qty: parseInt(proQtyInput.value),
+            price: parseFloat(proPriceInput.value),
+        };
+        products.push(newProduct);
+        proItemInput.value = '';
+        proQtyInput.value = '';
+        proPriceInput.value = '';
+        renderProductList();
+    });
+    updateBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const product = products.find(p => p.id === currentEditId);
+        if (product) {
+            product.item = proItemInput.value;
+            product.qty = parseInt(proQtyInput.value);
+            product.price = parseFloat(proPriceInput.value);
+            currentEditId = null;
+            proIdInput.value = '';
+            proItemInput.value = '';
+            proQtyInput.value = '';
+            proPriceInput.value = '';
+            addBtn.classList.remove('hidden');
+            updateBtn.classList.add('hidden');
+            cancelBtn.classList.add('hidden');
+            renderProductList();
+        }
+    });
+    cancelBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        currentEditId = null;
+        proIdInput.value = '';
+        proItemInput.value = '';
+        proQtyInput.value = '';
+        proPriceInput.value = '';
+        addBtn.classList.remove('hidden');
+        updateBtn.classList.add('hidden');
+        cancelBtn.classList.add('hidden');
+    });
+    renderProductList();
+      </script>
+</body>
+</html>
